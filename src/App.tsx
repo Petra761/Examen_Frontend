@@ -1,4 +1,4 @@
-import BuscadorCliente from "./BuscadorCliente";
+import {BuscadorCliente} from "./BuscadorCliente";
 
 function App() {
   return (

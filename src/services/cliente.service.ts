@@ -5,7 +5,8 @@ export interface ClienteCredito {
   saldoUsado: number;
 }
 
-const API_URL = "https://localhost:7042/api/ClienteCreditos";
+const API_URL =
+  "https://examenbackend-production-bc8f.up.railway.app/api/ClienteCreditos";
 
 export const getClienteCredito = async (
   ci: string

@@ -1,35 +1,30 @@
 import React, { useState } from "react";
-// Ajusta la ruta de importación según donde guardaste el servicio anterior
 import {
   getClienteCredito,
   type ClienteCredito,
 } from "./services/cliente.service";
 
-const BuscadorCliente: React.FC = () => {
-  // Estados del componente
+export const BuscadorCliente: React.FC = () => {
   const [ci, setCi] = useState<string>("");
-  const [resultado, setResultado] = useState<ClienteCredito | null>(null);
+  const [cliente, setCliente] = useState<ClienteCredito | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string>("");
 
-  // Función para manejar la búsqueda
-  const handleBuscar = async (e: React.FormEvent) => {
-    e.preventDefault(); // Evita que se recargue la página si está dentro de un form
-
-    if (!ci.trim()) return; // No buscar si está vacío
+  const handleBuscar = async () => {
+    if (!ci.trim()) {
+      setError("Por favor ingrese un número de CI.");
+      return;
+    }
 
     setLoading(true);
-    setError(null);
-    setResultado(null);
+    setError("");
+    setCliente(null); 
 
     try {
       const data = await getClienteCredito(ci);
-      setResultado(data);
+      setCliente(data);
     } catch {
-      // Si el servicio lanza un error (ej. 404), lo capturamos aquí
-      setError(
-        "No se encontró información para el CI ingresado o hubo un error de conexión."
-      );
+      setError("No se encontró el cliente o hubo un error de conexión.");
     } finally {
       setLoading(false);
     }
@@ -37,43 +32,44 @@ const BuscadorCliente: React.FC = () => {
 
   return (
     <div style={styles.container}>
-      <h2>Consultar Estado Crediticio</h2>
+      <h2>Consulta de Crédito</h2>
 
-      {/* Formulario de búsqueda */}
-      <form onSubmit={handleBuscar} style={styles.form}>
+      <div style={styles.searchBox}>
         <input
           type="text"
-          placeholder="Ingrese número de CI"
+          placeholder="Ingrese CI (ej: 12345)"
           value={ci}
           onChange={(e) => setCi(e.target.value)}
           style={styles.input}
+          onKeyDown={(e) => e.key === "Enter" && handleBuscar()}
         />
-        <button type="submit" disabled={loading} style={styles.button}>
+        <button onClick={handleBuscar} disabled={loading} style={styles.button}>
           {loading ? "Buscando..." : "Buscar"}
         </button>
-      </form>
+      </div>
 
-      {/* Mensaje de Error */}
-      {error && <div style={styles.error}>{error}</div>}
+      {error && <p style={styles.error}>{error}</p>}
 
-      {/* Resultados */}
-      {resultado && (
+      {cliente && (
         <div style={styles.card}>
-          <h3>Resultados para: {resultado.nombre}</h3>
-          <div style={styles.row}>
-            <strong>CI:</strong> <span>{resultado.ci}</span>
+          <h3 style={styles.cardTitle}>{cliente.nombre}</h3>
+          <div style={styles.cardRow}>
+            <strong>CI:</strong> <span>{cliente.ci}</span>
           </div>
-          <div style={styles.row}>
+          <div style={styles.cardRow}>
             <strong>Límite de Crédito:</strong>
-            <span style={styles.success}>${resultado.limiteCredito}</span>
+            <span style={styles.success}>${cliente.limiteCredito}</span>
           </div>
-          <div style={styles.row}>
+          <div style={styles.cardRow}>
             <strong>Saldo Usado:</strong>
-            <span style={styles.danger}>${resultado.saldoUsado}</span>
+            <span style={styles.danger}>${cliente.saldoUsado}</span>
           </div>
-          <div style={styles.row}>
-            <strong>Saldo Disponible:</strong>
-            <span>${resultado.limiteCredito - resultado.saldoUsado}</span>
+          <hr style={{ margin: "10px 0" }} />
+          <div style={styles.cardRow}>
+            <strong>Disponible:</strong>
+            <span style={{ fontWeight: "bold" }}>
+              ${cliente.limiteCredito - cliente.saldoUsado}
+            </span>
           </div>
         </div>
       )}
@@ -81,8 +77,7 @@ const BuscadorCliente: React.FC = () => {
   );
 };
 
-// Estilos básicos en línea para que se vea bien (puedes moverlos a un CSS)
-const styles: { [key: string]: React.CSSProperties } = {
+const styles = {
   container: {
     maxWidth: "400px",
     margin: "2rem auto",
@@ -92,7 +87,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     fontFamily: "Arial, sans-serif",
     boxShadow: "0 2px 5px rgba(0,0,0,0.1)",
   },
-  form: {
+  searchBox: {
     display: "flex",
     gap: "10px",
     marginBottom: "20px",
@@ -111,26 +106,32 @@ const styles: { [key: string]: React.CSSProperties } = {
     borderRadius: "4px",
     cursor: "pointer",
   },
+  error: {
+    color: "red",
+    fontSize: "14px",
+    textAlign: "center" as const,
+  },
   card: {
     backgroundColor: "#f9f9f9",
     padding: "15px",
     borderRadius: "6px",
     border: "1px solid #eee",
   },
-  row: {
+  cardTitle: {
+    marginTop: 0,
+    color: "#333",
+  },
+  cardRow: {
     display: "flex",
     justifyContent: "space-between",
     marginBottom: "8px",
-    borderBottom: "1px solid #e0e0e0",
-    paddingBottom: "4px",
   },
-  error: {
-    color: "red",
-    marginBottom: "10px",
-    fontSize: "0.9rem",
+  success: {
+    color: "green",
+    fontWeight: "bold",
   },
-  success: { color: "green", fontWeight: "bold" },
-  danger: { color: "#d9534f", fontWeight: "bold" },
+  danger: {
+    color: "#d9534f",
+    fontWeight: "bold",
+  },
 };
-
-export default BuscadorCliente;
